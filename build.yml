@@ -1,0 +1,32 @@
+name: Build VoxForge VST3 and Installer
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        shell: cmd
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VoxForge VST3 (Release)
+        shell: cmd
+        run: cmake --build build --config Release --target VoxForge_VST3
+
+      - name: Compile Inno Setup installer (.exe)
+        shell: cmd
+        run: '"C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe" installer\\VoxForge.iss'
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoxForge-Windows-Installer
+          path: dist/VoxForge_Setup.exe
